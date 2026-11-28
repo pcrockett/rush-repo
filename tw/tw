@@ -209,26 +209,39 @@ def "main decay" [
 
 # Use fzf to interactively search for tasks
 def "main search" [
-  --base-filter = "status:pending"
+  --base-filter(-b) = "(status:pending) or (status:waiting)"
 ] {
+  # overview:
+  #
+  # - disable fzf's built-in file / dir search functionality. make fzf execute our own
+  #   custom command instead. custom command is written in nushell.
+  # - we split the custom command into two pieces, because we have to insert the fzf
+  #   search term between them (represented by the placeholder string `{q}`).
+  # - our search command outputs UUID, numeric ID, and description for each task
+  # - we tell fzf to only render the last two (numeric ID and description) in the UI
+  # - we tell fzf to output only the UUID to stdout when tasks are selected
+  # - we use that output to finally display the selected tasks and exit
+  #
 
   # intentionally not expanding `$env.BASE_FILTER`: needs to be evaluated inside fzf.
-  let search_prefix = "^task $env.BASE_FILTER export | from json | find"
-  let search_suffix = "| select id description | default --empty '' | table --theme none --index false"
+  let search_prefix = "^task rc.gc=0 $env.BASE_FILTER export | from json | find --ignore-case"
+  let search_suffix = "| select uuid id description | default --empty '' | table --theme none --index false"
   let search_result = with-env {
     BASE_FILTER: $base_filter
     FZF_DEFAULT_COMMAND: $"($search_prefix) '' ($search_suffix)"
   } {
     (
-      ^fzf --disabled --multi --header-lines 1 --with-shell "nu -c"
+      ^fzf --disabled --multi --header-lines 1 --with-shell "nu --no-config-file -c"
+      --with-nth "2.."
+      --accept-nth 1
       --bind $"change:reload\(($search_prefix) {q} ($search_suffix))"
-      --preview "^task {1}"
+      --preview "^task rc.gc=0 {1}"
     )
   }
 
-  let ids = $search_result | lines | each {|line| $line | split words | first}
-  if ($ids | is-not-empty) {
-    ^task ...$ids
+  let uuids = $search_result | lines
+  if ($uuids | is-not-empty) {
+    ^task rc.gc=0 ...$uuids
   } else {
     ignore
   }
