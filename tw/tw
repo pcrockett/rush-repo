@@ -247,6 +247,45 @@ def "main search" [
   }
 }
 
+# Use badger to notify the user when a taskwarrior filter returns tasks
+#
+# Example usage:
+#
+#     tw badger '(status:pending entry.before:yesterday +inbox)' "tw: stale tasks still in inbox!"
+#     tw badger '(status:pending impact:"" -inbox)' "tw: tasks missing impact UDA!"
+#     tw badger '(status:pending +incident -ACTIVE)' "tw: ongoing incident is not yet active!"
+#
+# In starship you can make an icon appear in your prompt when there's a notification:
+#
+#     [custom.badger]
+#     when = 'badger pending'
+#     symbol = '󱅫'
+#     style = 'fg:226 bg:124'  # ansi colors: red background, yellow foreground
+#     format = '[ $symbol ]($style) '
+#     shell = ['sh']
+#
+# And to view the notification:
+#
+#     # if you just want to see the message
+#     badger next
+#
+#     # see message with all metadata
+#     badger next --format json | jq
+#
+def "main badger" [
+  filter: string   # filter that finds tasks worthy of notification
+  message: string  # message to display when tasks are found
+  --level = "error"
+] {
+  let found = tw $filter export | from json
+  if ($found | length) > 0 {
+    let metadata = (
+      $found | select --optional id uuid description urgency impact tags | to json
+    )
+    ^badger publish $message --level $level --data $metadata
+  }
+}
+
 # Interactively edit task attributes with your `$EDITOR`
 def edit [
   task: string       # Task ID
