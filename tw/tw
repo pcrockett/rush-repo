@@ -251,9 +251,10 @@ def "main search" [
 #
 # Example usage:
 #
-#     tw badger '(status:pending entry.before:yesterday +inbox)' "tw: stale tasks still in inbox!"
-#     tw badger '(status:pending impact:"" -inbox)' "tw: tasks missing impact UDA!"
-#     tw badger '(status:pending +incident -ACTIVE)' "tw: ongoing incident is not yet active!"
+#     tw badger '(status:pending entry.before:yesterday +inbox)' "stale tasks still in inbox!"
+#     tw badger '(status:pending impact:"" -inbox)' "tasks missing impact UDA!"
+#     tw badger '(status:pending +incident -ACTIVE)' "ongoing incident has not been started!"
+#     tw badger '(status:pending +ACTIVE start.before:today)' "stale tasks are still active!"
 #
 # In starship you can make an icon appear in your prompt when there's a notification:
 #
@@ -273,16 +274,21 @@ def "main search" [
 #     badger next --format json | jq
 #
 def "main badger" [
-  filter: string   # filter that finds tasks worthy of notification
-  message: string  # message to display when tasks are found
-  --level = "error"
+  filter: string       # filter that finds tasks worthy of notification
+  message: string      # message to display when tasks are found
+  --level = "error"    # notification level (can be anything)
+  --automation = "tw"  # the `automation` marker in the notification
 ] {
   let found = tw $filter export | from json
   if ($found | length) > 0 {
     let metadata = (
-      $found | select --optional id uuid description urgency impact tags | to json
+      {
+        automation: $automation
+        tasks: ($found | select --optional id uuid description urgency impact tags)
+      }
+      | to json
     )
-    ^badger publish $message --level $level --data $metadata
+    $metadata | ^badger publish $message --level $level --data -
   }
 }
 
