@@ -60,14 +60,23 @@ def "main notes" [
 
 # Stop the active task(s), tag them with `+wip`, and start a new task
 def "main switch" [
-  task: string      # Task ID to start
+  task?: string      # Task ID to start
 ] {
-  # normal case: we're only starting one task.
-  # however the "N tasks" case is possible, so we'll write our code to support it.
-  let tasks_to_start = ^task $task export | from json
-  if ($tasks_to_start | is-empty) {
-    error make { msg: $"no tasks match `($task)`" }
-  }
+  # - normal case: we're only starting one task.
+  # - edge cases: we could be starting several, or zero tasks
+  #
+  # so we'll write our code to support "N" tasks.
+  let tasks_to_start = (
+    if ($task | is-empty) {
+      []
+    } else {
+      let tasks_to_start = ^task $task export | from json
+      if ($tasks_to_start | is-empty) {
+        error make { msg: $"no tasks match `($task)`" }
+      }
+      $tasks_to_start
+    }
+  )
   let uuids_to_start = $tasks_to_start | each { $in.uuid }
   let tasks_to_stop = (
     ^task rc.gc=0 +ACTIVE export
