@@ -54,11 +54,12 @@ copy_clipboard() {
   if command -v xsel &>/dev/null; then
     copy_command=(xsel --clipboard)
   elif command -v wl-copy &>/dev/null; then
-    copy_command=(wl-copy)
+    copy_command=(wl-copy --sensitive --paste-once)
   fi
 
   if [ "${#copy_command[@]}" -gt 0 ]; then
-    echo -n "${code}" | "${copy_command[@]}"
+    # use redirection to prevent wl-copy from taking stdout and stderr of the terminal
+    echo -n "${code}" | "${copy_command[@]}" >/dev/null 2>&1
     echo "Code copied to clipboard." >&2
   fi
 }
