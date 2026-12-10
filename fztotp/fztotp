@@ -48,6 +48,21 @@ get_code() {
   grep --only-matching --perl-regexp '\d+$|\[Requires Touch\]$'
 }
 
+copy_clipboard() {
+  code=$1
+  copy_command=()
+  if command -v xsel &>/dev/null; then
+    copy_command=(xsel --clipboard)
+  elif command -v wl-copy &>/dev/null; then
+    copy_command=(wl-copy)
+  fi
+
+  if [ "${#copy_command[@]}" -gt 0 ]; then
+    echo -n "${code}" | "${copy_command[@]}"
+    echo "Code copied to clipboard." >&2
+  fi
+}
+
 main() {
   init "$@"
 
@@ -63,12 +78,7 @@ main() {
     code="$(ykman oath accounts code --single "${item_id}" | get_code)"
   fi
 
-  # don't require xsel, but use it if you have it.
-  if command -v xsel &>/dev/null; then
-    echo -n "${code}" | xsel --clipboard
-    echo "Code copied to clipboard." >&2
-  fi
-
+  copy_clipboard "${code}"
   echo "${code}"
 }
 
