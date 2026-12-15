@@ -106,9 +106,9 @@ def "main template add" [
   let now = date now | date to-timezone UTC
   let config = (
     get-template $now
-    | update add.expire (($now + $ttl) | serialize-date)
+    | upsert add.expire (($now + $ttl) | serialize-date)
     | if ($args | length) > 0 {
-      update add.args $args
+      upsert add.args $args
     } else {
       # no args were specified. leave the existing config args (if any) alone, and just
       # update the ttl.
