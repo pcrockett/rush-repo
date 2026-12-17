@@ -61,6 +61,7 @@ def "main notes" [
 # Stop the active task(s), tag them with `+wip`, and start a new task
 def "main switch" [
   task?: string      # Task ID to start
+  --quiet, -q        # Don't show task details after switching
 ] {
   # - normal case: we're only starting one task.
   # - edge cases: we could be starting several, or zero tasks
@@ -89,6 +90,10 @@ def "main switch" [
     | where { ($in.start? | is-empty) }
     | each { ^task $in.uuid start | print }
   )
+
+  if ((not $quiet)) {
+    ^task rc.gc=0 ...$uuids_to_start
+  }
   ignore
 }
 
