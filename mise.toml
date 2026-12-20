@@ -1,4 +1,5 @@
 [tools]
+"aqua:owenlamont/ryl" = "latest"
 "github:DannyBen/rush" = "latest"
 "github:stepchowfun/tagref" = "latest"
 bats = "latest"
@@ -9,9 +10,7 @@ just = "latest"
 pre-commit = "latest"
 shellcheck = "latest"
 shfmt = "latest"
-uv = "latest"
 yamlfmt = "latest"
-yamllint = "latest"
 zizmor = "latest"
 
 [settings]

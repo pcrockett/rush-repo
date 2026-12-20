@@ -1,0 +1,66 @@
+indent-width = 2
+
+[files]
+yaml = [
+    "*.yaml",
+    "*.yml",
+    ".yamllint",
+]
+
+[format]
+brace-spacing = false
+comment-spacing = 2
+comment-starting-space = "preserve"
+dash-on-own-line = false
+document-end = "preserve"
+document-start = "remove"
+indent-sequences = true
+keep-quotes = true
+line-ending = "native"
+mapping-expand = "never"
+mapping-style = "preserve"
+max-blank-lines = 255
+preview = false
+property-order = "anchor-first"
+prose-wrap = "never"
+quote-style = "preserve"
+sequence-expand = "never"
+sequence-style = "preserve"
+
+[lint.rules]
+anchors = "enable"
+braces = "enable"
+brackets = "enable"
+colons = "enable"
+commas = "enable"
+document-end = "disable"
+document-start = "disable"
+empty-lines = "enable"
+empty-values = "disable"
+float-values = "disable"
+hyphens = "enable"
+key-duplicates = "enable"
+key-ordering = "disable"
+line-length = "disable"
+new-line-at-end-of-file = "enable"
+new-lines = "enable"
+octal-values = "disable"
+quoted-strings = "disable"
+trailing-spaces = "enable"
+
+[lint.rules.comments]
+ignore-shebangs = true
+level = "warning"
+min-spaces-from-content = 1
+require-starting-space = true
+
+[lint.rules.comments-indentation]
+level = "warning"
+
+[lint.rules.indentation]
+level = "error"
+spaces = "consistent"
+
+[lint.rules.truthy]
+check-keys = false
+level = "error"
