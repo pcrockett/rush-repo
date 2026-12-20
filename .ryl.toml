@@ -4,7 +4,6 @@ indent-width = 2
 yaml = [
     "*.yaml",
     "*.yml",
-    ".yamllint",
 ]
 
 [format]

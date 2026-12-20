@@ -38,9 +38,9 @@ repos:
         language: system
         types:
           - shell
-      - id: yamllint
+      - id: ryl
         name: lint yaml files
-        entry: yamllint
+        entry: ryl check
         language: system
         types:
           - yaml

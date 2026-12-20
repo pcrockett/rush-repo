@@ -13,9 +13,9 @@ packages_to_run=(
   gpl
   justfile-template
   pre-commit-config
+  ryl-config
   shellcheckrc
   yamlfmt-config
-  yamllint-config
   mise-toml
 )
 
