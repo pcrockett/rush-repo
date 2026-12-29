@@ -91,7 +91,7 @@ def "main switch" [
     | each { ^task $in.uuid start | print }
   )
 
-  if ((not $quiet)) {
+  if ((not $quiet) and ($uuids_to_start | is-not-empty)) {
     ^task rc.gc=0 ...$uuids_to_start
   }
   ignore
